@@ -5,7 +5,8 @@ Congratulations! You've just made your own datapack.
 
 #### Contents
 1. Entities
-2. Tiles
+2. [Tiles](#tiles)
+   1. [Texturing](#tile-texturing)
 3. Resources
 4. Behaviours
    1. Triggers
@@ -24,6 +25,82 @@ Congratulations! You've just made your own datapack.
 ## Entities
 
 ## Tiles
+### Tile Texturing
+Tile texturing is fairly straight forward but allows for a lot of variation. 
+Tiles will be assigned a color and optional image during the map generation chosen based on a tile's configuration. 
+Both the color and image data resides in the `textures` key in the tile dictionary.
+This object may have the following sub-keys:
+ - `color`: A string, list of strings or probability map denoting a hex color. 
+ - `image`: An optional string, list of strings or probability map denoting an image resource which will overlay the tile.
+Note, images can degrade performance so you should limit the use of images. Not using an image tag will not render an image. Including a `null` option in the list will result in the change for a tile to not use an image; meaning a tile will have a change of rendering a texture or not to help improve variation whilst reducing the hit to performance. In a probability map, you may use the key `"null"` which will have the same effect.
+ 
+> Example of a single color option
+```json
+{
+  "name": "Sand",
+  "textures": {
+    "color": "#ccc572"
+  }
+} 
+```
+> Example of list of colors (one will be chosen at random during map generation).
+```json
+{
+  "name": "Sand",
+  "textures": {
+    "color": ["#ccc572", "#c0c572", "#cfc572"]
+  }
+}
+```
+> Example of a probability map, higher values denote higher probabilities.
+```json
+{
+  "name": "Sand",
+  "textures": {
+    "color": {
+      "#ccc572": 3, 
+      "#c0c572": 1, 
+      "#cfc572": 1
+    }
+  }
+}
+```
+> Example of a single image overlay
+```json
+{
+  "name": "Sand",
+  "textures": {
+    "color": "#ccc572",
+    "image": "my-datapack:tiles.sand.png"
+  }
+} 
+```
+> Example of list of colors (one will be chosen at random during map generation).
+```json
+{
+  "name": "Sand",
+  "textures": {
+    "color": "#ccc572",
+    "image": [null, "my-datapack:tiles.sand1.png", "my-datapack:tiles.sand2.png"],
+    "note": "Null used to allow just the color to be rendered for performance"
+  }
+}
+```
+> Example of a probability map, higher values denote higher probabilities.
+```json
+{
+  "name": "Sand",
+  "textures": {
+    "color": "#ccc572",
+    "image": {
+      "null": 3, 
+      "my-datapack:tiles.sand1.png": 1, 
+      "my-datapack:tiles.sand2.png": 1
+    },
+    "note": "Null used to allow just the color to be rendered for performance"
+  }
+}
+```
 
 ## Resources
 
@@ -87,7 +164,7 @@ Only specific entities or tiles may be extended, tags will not work.
 It may also be easier to name all your abstract files prefixed with '_' (although this has no affect on the game).
 
 **Example**  
-`my-datapack/entities/_max-health.json`
+>my-datapack/entities/_max-health.json
 ```json
 {
    "abstract": true,
@@ -96,14 +173,14 @@ It may also be easier to name all your abstract files prefixed with '_' (althoug
    }
 }
 ```
-`my-datapack/entities/entity_a.json`
+>my-datapack/entities/entity_a.json
 ```json
 {
    "name": "Entity a",
    "extends": ["my-datapack:_max-health"]
 }
 ```
-`my-datapack/entities/entity_b.json`
+>my-datapack/entities/entity_b.json
 ```json
 {
    "name": "Entity b",
