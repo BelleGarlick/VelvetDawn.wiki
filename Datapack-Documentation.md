@@ -8,19 +8,20 @@ Congratulations! You've just made your own datapack.
 2. [Tiles](#tiles)
    1. [Texturing](#tile-texturing)
 3. Resources
-4. Behaviours
+4. Mechanics
+   1. [Attributes](#attributes-mechanic)
    1. Triggers
-   2. Abilities
-   3. Influence
-   4. Upgrades
-   5. Targets
-   6. Conditions
-   7. Modifiers
-   8. Execute
-5. Advanced
-   1. Tags
-   2. Overriding
-   3. Extending
+   1. Abilities
+   1. Influence
+   1. Upgrades
+   1. Targets
+   1. Conditions
+   1. Modifiers
+   1. Execute
+5. [Advanced](#advanced)
+   1. [Tags](#object-tags)
+   1. [Overriding](#object-overriding)
+   1. [Extending](#object-extending)
 
 ## Entities
 
@@ -104,7 +105,25 @@ Note, images can degrade performance so you should limit the use of images. Not 
 
 ## Resources
 
-## Behaviours
+## Mechanics
+### Attributes Mechanic
+Entities and Tiles can have custom attributes assigned to it which allow other mechanics to interact with the unit/tile with completely custom behaviors. For example, you could assign a luck attribute to a wizard which is trained up overtime. An `attributes` tag must be assigned to the top level of the json file which contains a list of objects each one with the following assignable keys.
+ - `id`: The id of the attribute. This must begin in a letter and may contain letter, numbers of hyphens. Letters must be lowercase.
+ - `name`: The name of the attribute which may be shown in the UI
+ - `default`: (Optional) The default value of the value assigned when entities and tiles are created. If not provided, the value will be 0.
+ - `icon`: (Optional) The icon used in the UI.
+ - `hidden`: (Optional) If true, then the attribute won't be shown in the UI
+ - `notes`: (Optional) Notes to give in the file to help users understand the file. Does not affect the game in any way.
+>Example attributes
+```json
+{
+  "name": "worker",
+  "attributes": [
+    { "id": "wood", "name": "Wood", "default": 0, "icon": "my-datapack:ui.attributes.wood.png" }
+  ]
+}
+```
+
 ### Triggers
 ### Abilities
 ### Influence
@@ -117,7 +136,7 @@ Note, images can degrade performance so you should limit the use of images. Not 
 
 ## Advanced
 
-### Tags
+### Object Tags
 Tags are a way to help interoperability between datapacks. 
 They can be used as a placeholder to define a generic unit that may be used.
 
@@ -129,7 +148,7 @@ Any tile which contains the tag 'tag:water' may be used.
 
 All tags will be prefixed with "tag:" if not already given.
 
-### Overriding
+### Object Overriding
 Overriding allows your datapack to modify or be modified by another datapack (order will be chosen based on the config file).
 
 By default, tiles, entities and resources will be assigned an id based on the file name prefixed with the datapack name. 
@@ -151,7 +170,7 @@ This functionality is expected to be used only for overriding resource files but
 
 **TODO provide example**
 
-### Extending
+### Object Extending
 Datapacks allow for polymorphism making it far easier to construct
 entities and files which share common features. For example, you may
 want all your entities to all have an upgrade path for upgrading their max health.
