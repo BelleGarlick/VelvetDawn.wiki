@@ -4,9 +4,11 @@ To create your own datapack, simply open the datapacks folder, create a new fold
 Congratulations! You've just made your own datapack.
 
 #### Contents
-1. Entities
+1. [Entities](#entities)
+   1. [Entity Movement](#entity-movement)
 2. [Tiles](#tiles)
    1. [Texturing](#tile-texturing)
+   1. [Movement](#tile-movement)
 3. Resources
 4. Mechanics
    1. [Attributes](#attributes-mechanic)
@@ -24,6 +26,19 @@ Congratulations! You've just made your own datapack.
    1. [Extending](#object-extending)
 
 ## Entities
+### Entity Movement
+A unit has a range of movement which it may move per turn. Though this value may be altered via upgrades and other mechanics, it's initial range may be defined in it's datapack definition.
+ - `range`: The initial movement of an entity
+
+> Example of an entity with a high movement range
+```json
+{
+  "name": "Cavalry",
+  "movement": {
+    "range": 4
+  }
+}
+```
 
 ## Tiles
 ### Tile Texturing
@@ -100,6 +115,29 @@ Note, images can degrade performance so you should limit the use of images. Not 
     },
     "note": "Null used to allow just the color to be rendered for performance"
   }
+}
+```
+### Tile Movement
+A tile can affect a unit's movements. You can define if a tile is traversable or not and define the weight of a tile. For example, a unit with 4 remaining moves may move through 4 tiles with weight 1, or two tiles with weights 2, 3.  
+
+A unit may move into any traversable cell so long as it has at-least 1 remaining move. e.g. a unit could move into a tile with weight 3 but then not move again after it as it has an effect remaining range of -2. This is intended to allow units with only 1 range to move through a patch of high weighted tiles.
+
+ - `weight`: The tile's movement weight
+ - `traversable`: Whether or not the tile is traversable. If false, a unit may not pass through the tile.
+
+> Example of a height weighted tile
+```json
+{
+  "name": "Forest",
+  "movement": { "penalty": 3 }
+}
+```
+
+> Example of a non-traversable tile
+```json
+{
+  "name": "Deep Water",
+  "movement": { "traversable": false }
 }
 ```
 
