@@ -107,7 +107,7 @@ Note, images can degrade performance so you should limit the use of images. Not 
 
 ## Mechanics
 ### Attributes Mechanic
-Entities and Tiles can have custom attributes assigned to it which allow other mechanics to interact with the unit/tile with completely custom behaviors. For example, you could assign a luck attribute to a wizard which is trained up overtime. An `attributes` tag must be assigned to the top level of the json file which contains a list of objects each one with the following assignable keys.
+Entities and Tiles can have custom attributes assigned to it which allow other mechanics to interact with the unit/tile with completely custom behaviors. For example, you could assign a luck attribute to a wizard which is trained up overtime. An `attributes` tag must be assigned to the top level of the json file which contains a list of objects each one with the following assignable keys. Please note, attributes don't need to be assigned here, this just enables you to show specific attributes in the UI or set default values, but note, it is not necessary. New attributes can be assigned to units and tiles which don't explicitly define this trait.
  - `id`: The id of the attribute. This must begin in a letter and may contain letter, numbers of hyphens. Letters must be lowercase.
  - `name`: The name of the attribute which may be shown in the UI
  - `default`: (Optional) The default value of the value assigned when entities and tiles are created. If not provided, the value will be 0.
