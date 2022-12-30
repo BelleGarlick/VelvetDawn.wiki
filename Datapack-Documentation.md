@@ -129,7 +129,7 @@ A unit may move into any traversable cell so long as it has at-least 1 remaining
 ```json
 {
   "name": "Forest",
-  "movement": { "penalty": 3 }
+  "movement": { "weight": 3 }
 }
 ```
 
