@@ -4,8 +4,10 @@ To create your own datapack, simply open the datapacks folder, create a new fold
 Congratulations! You've just made your own datapack.
 
 #### Contents
-1. [Entities](#entities)
-   1. [Entity Movement](#entity-movement)
+1. [Units](#units)
+   1. [Movement](#unit-movement)
+   1. [Health](#unit-health)
+   1. [Combat](#unit-combat)
 2. [Tiles](#tiles)
    1. [Texturing](#tile-texturing)
    1. [Movement](#tile-movement)
@@ -25,10 +27,11 @@ Congratulations! You've just made your own datapack.
    1. [Overriding](#object-overriding)
    1. [Extending](#object-extending)
 
-## Entities
-### Entity Movement
+## Units
+### Unit Movement
 A unit has a range of movement which it may move per turn. Though this value may be altered via upgrades and other mechanics, it's initial range may be defined in it's datapack definition.
- - `range`: The initial movement of an entity
+
+ - `range`: (Optional) The initial movement range of an entity (defaults to 2).
 
 > Example of an entity with a high movement range
 ```json
@@ -39,6 +42,45 @@ A unit has a range of movement which it may move per turn. Though this value may
   }
 }
 ```
+### Unit Health
+A unit's health will regenerate slightly when it's player's turn begin up to it's defined maximum health.
+
+ - `max`: (Optional) The unit's maximum health, defaults to 100
+ - `regen`: (Optional) Amount of health regenerated each turn, defaults to 0.
+ - `notes`: (Optional) Has no effect.
+
+> Example of unit health
+```json
+{
+  "name": "Cavalry",
+  "health": { 
+    "max": 150,
+    "regen": 10,
+  }
+}
+```
+### Unit Combat
+A unit's combat may be modified in multiple ways which affect the range at which a unit may attack another, the damage damage dealt, the unit's defense and the rate to which the unit reloads. Note, attack and defense will be reduced based on if the unit has moved and the current % of health that unit has.
+
+ - `range`: (Optional) The number of tiles to which a unit may attack another (defaults to 1).
+ - `attack`: (Optional) The amount of damage a unit performs before penalties are applied (defaults to 20).
+ - `defense`: (Optional) The amount of damage reduced during combat before penalties are applied (defaults to 10).
+ - `reload`: (Optional) The number of additional turns between attacks (defaults to 0).
+ - `notes`: (Optional) Has no effect.
+
+> Example of unit combat
+```json
+{
+  "name": "Cannons",
+  "combat": { 
+    "range": 5,
+    "attack": 50,
+    "defense": 0,
+    "reload": 4
+  }
+}
+```
+
 
 ## Tiles
 ### Tile Texturing
@@ -122,8 +164,9 @@ A tile can affect a unit's movements. You can define if a tile is traversable or
 
 A unit may move into any traversable cell so long as it has at-least 1 remaining move. e.g. a unit could move into a tile with weight 3 but then not move again after it as it has an effect remaining range of -2. This is intended to allow units with only 1 range to move through a patch of high weighted tiles.
 
- - `weight`: The tile's movement weight
- - `traversable`: Whether or not the tile is traversable. If false, a unit may not pass through the tile.
+ - `weight`: (Optional) The tile's movement weight, defaults to 1.
+ - `traversable`: (Optional) Whether or not the tile is traversable. If false, a unit may not pass through the tile, defaults to true.
+ - `notes`: (Optional) Has no effect.
 
 > Example of a height weighted tile
 ```json
@@ -151,7 +194,7 @@ Entities and Tiles can have custom attributes assigned to it which allow other m
  - `default`: (Optional) The default value of the value assigned when entities and tiles are created. If not provided, the value will be 0.
  - `icon`: (Optional) The icon used in the UI.
  - `hidden`: (Optional) If true, then the attribute won't be shown in the UI
- - `notes`: (Optional) Notes to give in the file to help users understand the file. Does not affect the game in any way.
+ - `notes`: (Optional) Has no effect.
 >Example attributes
 ```json
 {
