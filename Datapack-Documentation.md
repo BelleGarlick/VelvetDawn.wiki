@@ -32,6 +32,12 @@ Congratulations! You've just made your own datapack.
 A unit has a range of movement which it may move per turn. Though this value may be altered via upgrades and other mechanics, it's initial range may be defined in it's datapack definition.
 
  - `range`: (Optional) The initial movement range of an entity (defaults to 2).
+ - `notes`: (Optional) Has no effect.
+
+**[Attributes](#attributes-mechanic)**   
+ Movement Range: `movement.range`  
+ Remaining Movement: `movement.remaining` 
+***
 
 > Example of an entity with a high movement range
 ```json
@@ -46,8 +52,12 @@ A unit has a range of movement which it may move per turn. Though this value may
 A unit's health will regenerate slightly when it's player's turn begin up to it's defined maximum health.
 
  - `max`: (Optional) The unit's maximum health, defaults to 100
- - `regen`: (Optional) Amount of health regenerated each turn, defaults to 0.
  - `notes`: (Optional) Has no effect.
+
+**[Attributes](#attributes-mechanic)**   
+ Max Health `health.max`  
+ Remaining Health: `health` (if 0 or less, the unit will be removed)  
+***
 
 > Example of unit health
 ```json
@@ -67,6 +77,15 @@ A unit's combat may be modified in multiple ways which affect the range at which
  - `defense`: (Optional) The amount of damage reduced during combat before penalties are applied (defaults to 10).
  - `reload`: (Optional) The number of additional turns between attacks (defaults to 0).
  - `notes`: (Optional) Has no effect.
+
+**[Attributes](#attributes-mechanic)**   
+ Combat Range `combat.range`  
+ Combat Attack: `combat.attack`  
+ Combat Defense: `combat.defense`  
+ Combat Reload: `combat.reload`  
+ Combat Cooldown: `combat.cooldown` (used to count remaining turns until can-attack is enabled on the server. Once the unit attacks, this should be reset to the `combat.reload`)  
+ Combat Can Attack: `combat.can-attack` (if false, can't attack, this value is automatically set to false when the unit attacks someone)  
+***
 
 > Example of unit combat
 ```json
@@ -91,6 +110,11 @@ This object may have the following sub-keys:
  - `color`: A string, list of strings or probability map denoting a hex color. 
  - `image`: An optional string, list of strings or probability map denoting an image resource which will overlay the tile.
 Note, images can degrade performance so you should limit the use of images. Not using an image tag will not render an image. Including a `null` option in the list will result in the change for a tile to not use an image; meaning a tile will have a change of rendering a texture or not to help improve variation whilst reducing the hit to performance. In a probability map, you may use the key `"null"` which will have the same effect.
+
+**[Attributes](#attributes-mechanic)**   
+ Tile color `texture.color`  
+ Tile background: `combat.background`   
+***
  
 > Example of a single color option
 ```json
@@ -167,6 +191,11 @@ A unit may move into any traversable cell so long as it has at-least 1 remaining
  - `weight`: (Optional) The tile's movement weight, defaults to 1.
  - `traversable`: (Optional) Whether or not the tile is traversable. If false, a unit may not pass through the tile, defaults to true.
  - `notes`: (Optional) Has no effect.
+
+
+**[Attributes](#attributes-mechanic)**   
+Movement weight `movement.weight`   
+***
 
 > Example of a height weighted tile
 ```json
