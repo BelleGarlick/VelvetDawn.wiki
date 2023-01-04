@@ -83,8 +83,8 @@ A unit's combat may be modified in multiple ways which affect the range at which
  Combat Attack: `combat.attack`  
  Combat Defense: `combat.defense`  
  Combat Reload: `combat.reload`  
- Combat Cooldown: `combat.cooldown` (used to count remaining turns until can-attack is enabled on the server. Once the unit attacks, this should be reset to the `combat.reload`)  
- Combat Can Attack: `combat.can-attack` (if false, can't attack, this value is automatically set to false when the unit attacks someone)  
+ Combat Cooldown: `combat.cooldown` (used to count remaining turns until `can-attack` is re-enabled. Once the unit attacks, this should reset to the `combat.reload`)  
+ Combat Can Attack: `combat.can-attack` (if true, can attack. This value is automatically set to false when the unit attacks another unit)  
 ***
 
 > Example of unit combat
