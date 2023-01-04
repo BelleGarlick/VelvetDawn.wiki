@@ -217,13 +217,18 @@ Movement weight `movement.weight`
 
 ## Mechanics
 ### Attributes Mechanic
-Entities and Tiles can have custom attributes assigned to it which allow other mechanics to interact with the unit/tile with completely custom behaviors. For example, you could assign a luck attribute to a wizard which is trained up overtime. An `attributes` tag must be assigned to the top level of the json file which contains a list of objects each one with the following assignable keys. Please note, attributes don't need to be assigned here, this just enables you to show specific attributes in the UI or set default values, but note, it is not necessary. New attributes can be assigned to units and tiles which don't explicitly define this trait.
+Units and Tiles have attributes assigned to them which may affect the in game behavior (see [Units](#units) and [Tiles](#tiles) for more information about specific attributes).  
+
+Attributes may be assigned, updated and accessed at any point in the game allowing you to add more features and functionality into your datapack. For example, you may have a tank unit which has the ability to drop a land mind on a tile, then if another unit moves to this tile, that tile explodes. This could be done by giving the tank an [ability](#abilities) to set it's current tile's `has-landmine` attribute to 1 using the action `{'modify': 'tile.has-landmine', 'set': 1}`. That tile should also have a trigger for on unit enter, which checks if the `tile.has-landmine` equals `1`, if so, damage everyone.
+
+You may declare attributes in the tile/unit file which allows you to define an initial attribute value and an optional icon. If you provide an icon, then that attribute will be shown in game when the user selects a unit. Please note, attributes do not need to be declared in order to be used, they can be created ad-hoc.
+
  - `id`: The id of the attribute. This must begin in a letter and may contain letter, numbers of hyphens. Letters must be lowercase.
  - `name`: The name of the attribute which may be shown in the UI
  - `default`: (Optional) The default value of the value assigned when entities and tiles are created. If not provided, the value will be 0.
  - `icon`: (Optional) The icon used in the UI.
- - `hidden`: (Optional) If true, then the attribute won't be shown in the UI
  - `notes`: (Optional) Has no effect.
+
 >Example attributes
 ```json
 {
@@ -239,10 +244,9 @@ Entities and Tiles can have custom attributes assigned to it which allow other m
 ### Influence
 ### Upgrades
 
-### Targets
+### Selectors
 ### Conditions
-### Modifiers
-### Execute
+### Actions
 
 ## Advanced
 
