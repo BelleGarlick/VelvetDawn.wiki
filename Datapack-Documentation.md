@@ -5,6 +5,7 @@ Congratulations! You've just made your own datapack.
 
 #### Contents
 1. [Units](#units)
+   1. [Commanders](#commanders)
    1. [Movement](#unit-movement)
    1. [Health](#unit-health)
    1. [Combat](#unit-combat)
@@ -12,22 +13,32 @@ Congratulations! You've just made your own datapack.
    1. [Texturing](#tile-texturing)
    1. [Movement](#tile-movement)
 3. Resources
-4. Mechanics
+4. [Mechanics](#mechanics)
    1. [Attributes](#attributes-mechanic)
-   1. Triggers
+   1. [Triggers](#triggers)
    1. Abilities
    1. Influence
    1. Upgrades
-   1. Targets
+   1. Selectors
    1. Conditions
-   1. Modifiers
-   1. Execute
+   1. [Actions](#actions)
 5. [Advanced](#advanced)
    1. [Tags](#object-tags)
    1. [Overriding](#object-overriding)
    1. [Extending](#object-extending)
 
 ## Units
+### Commanders
+Each player must have one commander, if their commander dies or do not place one during setup, then they will be removed from the game. You can declare a unit at a commander by defining it in the unit's data file.
+
+> Example of a commander unit's definition
+```json
+{
+  "name": "I'm a commander",
+  "commander": true
+}
+```
+
 ### Unit Movement
 A unit has a range of movement which it may move per turn. Though this value may be altered via upgrades and other mechanics, it's initial range may be defined in it's datapack definition.
 
@@ -240,6 +251,60 @@ You may declare attributes in the tile/unit file which allows you to define an i
 ```
 
 ### Triggers
+Triggers allow you to create functionality based on various game events. This allows you to create event driven functions such as decreasing an entity's health then it moves.
+
+The following triggers exists:
+ - `turn`: Triggered when any turn begins.
+ - `turn-end`: Triggered when any turn ends.
+ - `enter`: Triggered when a unit enters a tile.
+ - `leave`: Triggered when a unit leaves a tile.
+ - `game-start`: Triggered when the game starts.
+ - `death`: Triggered when the unit dies.
+ - `kill`: Triggered when the unit get's a kill.
+ - `attack`: Triggered when the unit attacks another.
+ - `attacked`: Triggered when the unit get's attacked by another.
+ - `friendly-turn`: (Unit only) Triggered when the player's turn begins.
+ - `friendly-turn-end`: (Unit only) Triggered when the player's turn ends.
+ - `enemy-turn`: (Unit only) Triggered when the enemies turn begins.
+ - `enemy-turn-end`: (Unit only) Triggered when the enemies turn ends.
+ - `spawn`: (Unit only) Triggered when the unit spawns.
+
+> Example of decreasing health when the unit moves.
+```json
+{
+  "name": "Ferrari",
+  "triggers": {
+    "enter": [
+      {"modify": "self.health", "sub": 10}
+    ]
+  }
+}
+```
+
+> Increasing the health of nearby units.
+```json
+{
+  "name": "Medic",
+  "triggers": {
+    "friendly-turn": [
+      {"modify": "friendlies.health", "add": 10}
+    ]
+  }
+}
+```
+
+> Change tile colour when the turn ends.
+```json
+{
+  "name": "Painter",
+  "triggers": {
+    "turn-ends": [
+      {"modify": "tile.background.color", "set": "#ff0000"}
+    ]
+  }
+}
+```
+
 ### Abilities
 ### Influence
 ### Upgrades
@@ -247,6 +312,20 @@ You may declare attributes in the tile/unit file which allows you to define an i
 ### Selectors
 ### Conditions
 ### Actions
+Actions contain actionable tasks which can be executed either through triggers, abilities or upgrades.
+
+Every action may have a clause which prevents it from being executed even if triggered. Upgrades and abilities will not run if the action's conditions are not met.
+
+Actions allow you to perform the following actions (each action may perform only one of the following tasks):
+ - Modify a unit/tile's attributes
+ - Spawn units
+ - Write a message in the chat
+ - Run particles.
+
+#### Modify Attributes
+Modifying a unit's attributes is very easy using the `modify` keywork in the action along with a corresponding function out of `set` (sets a value), `add` (adds a number to the pre-existing value), `sub`/`subtract` (subtracts a number to the pre-existing value), `mul`/`multiply` (multiply a number to the pre-existing value) and `reset` (reset an attribute to it's default or initial value).
+
+# provide examples
 
 ## Advanced
 
