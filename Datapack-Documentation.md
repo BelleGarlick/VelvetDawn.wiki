@@ -12,6 +12,7 @@ Congratulations! You've just made your own datapack.
 2. [Tiles](#tiles)
    1. [Texturing](#tile-texturing)
    1. [Movement](#tile-movement)
+   1. [Neighbours](#tile-neighbours)
 3. Resources
 4. [Mechanics](#mechanics)
    1. [Attributes](#attributes-mechanic)
@@ -223,6 +224,42 @@ Movement weight `movement.weight`
   "movement": { "traversable": false }
 }
 ```
+
+### Tile Neighbours
+Map generation uses a function called '[Wavefunction collapse](https://robertheaton.com/2018/12/17/wavefunction-collapse-algorithm/)', in which all tiles have a defined set of possible neighboring tiles. Once a tile is selected, all surrounding tiles have their possible id's filtered down and so one. This method of map generation makes it very easy to generate a map with predefined rules in comparison to a perlin noise approach which would be far harder to add constraints. 
+
+In order to know which tiles may surround another tile, you must define which tiles may connect to one another. Each tile has a defined probability which allows you to influence the rate at which tiles spawn. Furthermore, you may seed the generation via the config file to ensure a consistent map.
+
+> Example tiles which prevents water from touching grass.
+```json
+{
+  "name": "Grass",
+  "neighbours": {
+    "my-datapack:grass": 8,
+    "my-datapack:sand": 1
+  }
+}
+
+{
+  "name": "Sand",
+  "neighbours": {
+    "my-datapack:grass": 1,
+    "my-datapack:water": 1
+  }
+}
+
+{
+  "name": "Water",
+  "neighbours": {
+    "my-datapack:sand": 1,
+    "my-datapack:water": 2
+  }
+}
+```
+
+
+__Troubleshooting__
+If you're running into map generation issues, make sure that both tile that may connect to one-another, both reference the other tile in their neighbours.
 
 ## Resources
 
