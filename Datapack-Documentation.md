@@ -20,8 +20,8 @@ Congratulations! You've just made your own datapack.
    1. Abilities
    1. Influence
    1. Upgrades
-   1. Selectors
-   1. Conditions
+   1. [Selectors](#selectors)
+   1. [Conditions](#conditions)
    1. [Actions](#actions)
 5. [Advanced](#advanced)
    1. [Tags](#object-tags)
@@ -347,7 +347,97 @@ The following triggers exists:
 ### Upgrades
 
 ### Selectors
+
+There are numerous different selectors each of which allow you to query aspects of the game. Selectors server the purpose of allowing you to write scripts which access or modify the game.
+ - `self`: Get the unit calling selector.
+ - `unit`: Get the unit in the same position as the tile calling the selector. 
+ - `units`: Get the units in the world.
+ - `friendlies`: Get the list of units in the world on the same team and the unit calling the selector. If this is being called on a tile or world instance, then this will return the units of the team's who turn it is.
+ - `enemies`: Get the list of units in the world not on the same team and the unit calling the selector. If this is being called on a tile or world instance, then this will return the units of the team's who turn it is not.
+ - `tile`: Get the tile the current unit is in.
+ - `tiles`: Get all tiles in the world.
+ - `commander`: Get the commander of the unit calling the selector.
+ - `commanders`: Get all commanders in the game.
+ - `commanders-friendly`: Get all the commanders on your team.
+ - `commanders-enemy`: Get all commanders not on your team.
+ - `closest`: Get the list of closest unit to the item calling the selector.
+ - `closest-friendly`: Get the list of closest friendly to the item calling the selector.
+ - `closest-enemy`: Get the list of closest enemy unit to the item calling the selector.
+ - `world`: Get the world object (useful for setting global tags and attributes).
+
+#### Selector Filtering
+Selectors provide a basis for accessing various aspects of the game. However, they may not be granular enough for specific use cases. Filtering allows you to filter down the instances provided by the selector to instead access a subset of those instances. This would allow you to access instances with a specific id or tag or range.    
+Available Filters:
+ - id: Filter instances that match the given ids. If multiple id's are given, then the instances just have to match one of the listed ids.
+ - tag: Filter instances that have a tag. Instances must have all tags listed.
+ - range: Filter instances by a maximum range from the instance calling the selector.
+ - min-range: Filter instances by a minimum range from the instance calling the selector.
+
+> Selector filtering examples
+```
+tiles[tag=tag:has_bomb]  // Get all tiles tagged with 'tag:has_bomb'
+closest[id=datapack:tank]  // get the closest tank 
+units[range=3]  // Get all unit within a given range
+```
+
+#### Chained Selectors
+Selectors can be chained together to get a selector from the perspective of another instance. This may be useful to access an enemy unit's commander based on the closest unit to the commander. Or, for example to get the tile which the enemies units resides within. `>` denotes the chaining from the perspective of what comes before the denotation. Filters can be used in combination with chains at every step of the way.
+
+> Chained examples
+```
+closest-enemy>commander  // Get's the closest enemies commander
+friendlies[tag=tag:example]>tile  // Get all tiles that friendly units with a specific tag are on
+commanders>closest  // Get the closest unit to all commanders. (Note, this will return one unit per commander).
+```
+
 ### Conditions
+Conditions allow you to create constraints which prevent an action, upgrade or ability from running. Multiple conditions may be used together to create more advanced logic in your datapack. There are different conditionals (denoted by the conditional key used in the definition) which behave slightly differently. Comparisons have a range of different operators used to compare values:  
+
+ - `equals` (`eq`): Checks if the values are the same.
+ - `not-equals` (`ne`): Checks if the values are not the same.
+ - `less-than` (`lt`): Checks if the values are less than. (Must be a number)
+ - `less-than-equals` (`lte`): Checks if the values are less than or equal. (Must be a number)
+ - `greater-than` (`gt`): Checks if the values are greater than. (Must be a number)
+ - `greater-than-equals` (`gte`): Checks if the values are greater than or equal. (Must be a number)
+ - `tagged`: Checks if the selection has a tag (cannot be used on attributes, and only works on the standard conditional).
+ - `not-tagged`: Checks if the selection does not have a tag (cannot be used on attributes, and only works on the standard conditional).
+
+
+
+#### Standard Conditional
+The standard conditional (denoted with an ‘if’ allows you to compare a selector with a single value. This may be useful for evaluating whether the selected unit has a minimum required health before allowing for upgrades. Alternatively, you could check if the current tile has a specific tag before running an ability on the unit to interact with the tile.  
+
+> Example of an action health restoration
+```json
+{ 
+  "modify": "self.health",
+  "conditions": [{"if": "self.healh", "lt": 10}],
+  "set": "100"
+}
+```
+
+> Example tile modification
+```json
+{ 
+  "modify": "tile",
+  "conditions": [{"if": "tile", "has-tag": "tag:grown"}],
+  "remove-tag": "tag:grown"
+}
+```
+
+#### Count Conditional
+This condition (denoted with keyword ‘count’) allows you to count the number on units retrieved from the select function to check if a function may be run. For example, maybe you want to check that the current unit is surrounding by a specific set of units before running an action. 
+
+> Example of a unit formation
+```json
+{ 
+  "modify": "self.health",
+  "conditions": [{"count": "friendlies[id=surrounding,range=1]", "eq": 6}],
+  "set": 500
+}
+```
+
+
 ### Actions
 Actions contain actionable tasks which can be executed either through triggers, abilities or upgrades.
 
