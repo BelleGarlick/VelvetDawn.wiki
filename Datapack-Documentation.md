@@ -17,7 +17,7 @@ Congratulations! You've just made your own datapack.
 4. [Mechanics](#mechanics)
    1. [Attributes](#attributes-mechanic)
    1. [Triggers](#triggers)
-   1. Abilities
+   1. [Abilities](#abilities)
    1. Influence
    1. Upgrades
    1. [Selectors](#selectors)
@@ -343,7 +343,56 @@ The following triggers exists:
 ```
 
 ### Abilities
-### Influence
+Abilities allow units to execute an action any number of times, so long as the constraints are met. This could enable your unit to, for example, farm some kind of plant if the tile isn’t on has a predefined growth stage.  
+
+Abilities have the following keys:
+ - `name`: The name shown in the UI
+ - `icon`: The resource used as an icon
+ - `enabled`: List of conditions which much be met for the action to be run.
+ - `hidden`: List of conditions which if met will hide the ability in the ui.
+ - `actions`: List of actions to be executed if the ability is ran.
+
+> Example of attributes a farming character might use
+```
+{
+  'name': 'Farmer',
+  'abilities': [
+    {
+      'name': 'Water',
+      'icon': 'datapack:ui.icons.abilities.water'
+      'enabled': [{'if': 'self.watered', 'eq': 0}]
+      'actions': [
+        {'modify': 'tile.growth-stage', 'add': 1},
+        {'modify': 'self.watered', 'set': 1},
+      ]
+    },
+    {
+      'name': 'Plant',
+      'icon': 'datapack:ui.icons.abilities.plant'
+      'enabled': [{'if': 'tile', 'not-tagged': 'tag:has-crop'}]
+      'actions': [
+        {'modify': 'tile', 'add-tag': 'tag:has-crop'},
+        {'modify': 'tile.growth-stage', 'set': 0}
+      ]
+    },
+    {
+      'name': 'Harvest',
+      'icon': 'datapack:ui.icons.abilities.harvest'
+      'hidden': [{'if': 'tile', 'not-tagged': 'tag:has-crop'}],
+      'enabled': [{'if': 'tile.growth-stage', 'gte': 12}]
+      'actions': [
+        {'modify': 'self.crops', 'add': 1},
+        {'modify': 'tile', 'remove-tag': 'tag:has-crop'},
+      ]
+    }
+  ], 
+  'triggers': {
+    'turn': [
+      {'modify': 'self.watered', 'set': 0}
+    ]
+  }
+}
+```
 ### Upgrades
 
 ### Selectors
@@ -412,7 +461,7 @@ The standard conditional (denoted with an ‘if’ allows you to compare a selec
 { 
   "modify": "self.health",
   "conditions": [{"if": "self.healh", "lt": 10}],
-  "set": "100"
+  "set": 100
 }
 ```
 
