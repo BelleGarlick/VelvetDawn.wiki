@@ -15,16 +15,15 @@ Congratulations! You've just made your own datapack.
    1. [Neighbours](#tile-neighbours)
 3. Resources
 4. [Mechanics](#mechanics)
-   1. [Attributes](#attributes-mechanic)
+   1. [Tags](#tags)
+   1. [Attributes](#attributes)
    1. [Triggers](#triggers)
    1. [Abilities](#abilities)
-   1. Influence
-   1. Upgrades
+   1. [Upgrades](#upgrades)
    1. [Selectors](#selectors)
    1. [Conditions](#conditions)
    1. [Actions](#actions)
 5. [Advanced](#advanced)
-   1. [Tags](#object-tags)
    1. [Overriding](#object-overriding)
    1. [Extending](#object-extending)
 
@@ -46,7 +45,7 @@ A unit has a range of movement which it may move per turn. Though this value may
  - `range`: (Optional) The initial movement range of an entity (defaults to 2).
  - `notes`: (Optional) Has no effect.
 
-**[Attributes](#attributes-mechanic)**   
+**[Attributes](#attributes)**   
  Movement Range: `movement.range`  
  Remaining Movement: `movement.remaining` 
 ***
@@ -66,7 +65,7 @@ A unit's health will regenerate slightly when it's player's turn begin up to it'
  - `max`: (Optional) The unit's maximum health, defaults to 100
  - `notes`: (Optional) Has no effect.
 
-**[Attributes](#attributes-mechanic)**   
+**[Attributes](#attributes)**   
  Max Health `health.max`  
  Remaining Health: `health` (if 0 or less, the unit will be removed)  
 ***
@@ -90,7 +89,7 @@ A unit's combat may be modified in multiple ways which affect the range at which
  - `reload`: (Optional) The number of additional turns between attacks (defaults to 0).
  - `notes`: (Optional) Has no effect.
 
-**[Attributes](#attributes-mechanic)**   
+**[Attributes](#attributes)**   
  Combat Range `combat.range`  
  Combat Attack: `combat.attack`  
  Combat Defense: `combat.defense`  
@@ -123,7 +122,7 @@ This object may have the following sub-keys:
  - `image`: An optional string, list of strings or probability map denoting an image resource which will overlay the tile.
 Note, images can degrade performance so you should limit the use of images. Not using an image tag will not render an image. Including a `null` option in the list will result in the change for a tile to not use an image; meaning a tile will have a change of rendering a texture or not to help improve variation whilst reducing the hit to performance. In a probability map, you may use the key `"null"` which will have the same effect.
 
-**[Attributes](#attributes-mechanic)**   
+**[Attributes](#attributes)**   
  Tile color `texture.color`  
  Tile background: `combat.background`   
 ***
@@ -205,7 +204,7 @@ A unit may move into any traversable cell so long as it has at-least 1 remaining
  - `notes`: (Optional) Has no effect.
 
 
-**[Attributes](#attributes-mechanic)**   
+**[Attributes](#attributes)**   
 Movement weight `movement.weight`   
 ***
 
@@ -264,7 +263,19 @@ If you're running into map generation issues, make sure that both tile that may 
 ## Resources
 
 ## Mechanics
-### Attributes Mechanic
+### Tags
+Tags are a way to help interoperability between datapacks. 
+They can be used as a placeholder to define a generic unit that may be used.
+
+For example, each tile defines its neighbours. 
+Without knot knowing all possible datapacks there could possibly be, it would be impossible to allow
+your datapack to seamlessly connect to another pack's tiles. 
+However, tags allow you to define that a given tile may connect to a, for example, 'tag:deep_water'.
+Any tile which contains the tag 'tag:water' may be used. 
+
+All tags will be prefixed with "tag:" if not already given.
+
+### Attributes
 Units and Tiles have attributes assigned to them which may affect the in game behavior (see [Units](#units) and [Tiles](#tiles) for more information about specific attributes).  
 
 Attributes may be assigned, updated and accessed at any point in the game allowing you to add more features and functionality into your datapack. For example, you may have a tank unit which has the ability to drop a land mind on a tile, then if another unit moves to this tile, that tile explodes. This could be done by giving the tank an [ability](#abilities) to set it's current tile's `has-landmine` attribute to 1 using the action `{'modify': 'tile.has-landmine', 'set': 1}`. That tile should also have a trigger for on unit enter, which checks if the `tile.has-landmine` equals `1`, if so, damage everyone.
@@ -343,7 +354,7 @@ The following triggers exists:
 ```
 
 ### Abilities
-Abilities allow units to execute an action any number of times, so long as the constraints are met. This could enable your unit to, for example, farm some kind of plant if the tile isn’t on has a predefined growth stage.  
+Abilities allow units to execute an action any number of times, so long as the constraints are met. This could enable your unit to, for example, farm some kind of plant if the tile isn’t on has a predefined growth stage. It is encouraged to add reasons into your enabled conditions to show to the user why they cannot perform an ability.  
 
 Abilities have the following keys:
  - `name`: The name shown in the UI
@@ -394,6 +405,75 @@ Abilities have the following keys:
 }
 ```
 ### Upgrades
+Upgrade are very similar to abilities such that they allow you to implement one time actions that a unit may run. You can incorporate typical update behaviour into this such as prerequisites upgrades and other logic to either hide or disable an upgrade. It is encouraged to add reasons into your enabled conditions to show to the user why they cannot perform an upgrade. 
+
+Upgrades have the following keys:
+    `id`: An optional id given to the upgrade which allows you to reference a required id.
+    `name`: The name shown in the UI
+    `icon`: The resource used as an icon
+    `enabled`: List of conditions which much be met for the action to be run.
+    `hidden`: List of conditions which if met will hide the ability in the ui.
+    `actions`: List of actions to be executed if the ability is ran.
+    `requires`: List of required upgrades a unit needs before this is enabled.
+    `notes`: Has no effect.
+
+> Max Health Example
+```json
+{
+  "name": "Example",
+  "upgrades": [
+    {
+      "id": "max-health-1",
+      "name": "Max Health 1",
+      "actions": [{"modify": "self.health.max", "multiply": 1.1}]
+    },
+    {
+      "id": "max-health-2",
+      "name": "Max Health 2",
+      "requires": ["max-health-1"],
+      "actions": [{"modify": "self.health.max", "multiply": 1.1}]
+    },
+    {
+      "id": "max-health-3",
+      "name": "Max Health 3",
+      "requires": ["max-health-2"],
+      "actions": [{"modify": "self.health.max", "multiply": 1.1}]
+    }
+  ]
+}
+```
+
+> Limiting Upgrades to one per turn
+```json
+{
+  "name": "Example",
+  "upgrades": [
+    {
+      "id": "max-health-1",
+      "name": "Max Health 1",
+      "enabled": [{"if": "self", "not-tagged": "tag:upgraded", "reason": "Max one upgrade per turn."}],
+      "actions": [{"modify": "self.health.max", "multiply": 1.1}]
+    },
+    {
+      "id": "max-health-2",
+      "name": "Max Health 2",
+      "requires": ["max-health-1"],
+      "enabled": [{"if": "self", "not-tagged": "tag:upgraded", "reason": "Max one upgrade per turn."}],
+      "actions": [{"modify": "self.health.max", "multiply": 1.1}]
+    },
+    {
+      "id": "max-health-3",
+      "name": "Max Health 3",
+      "requires": ["max-health-2"],
+      "enabled": [{"if": "self", "not-tagged": "tag:upgraded", "reason": "Max one upgrade per turn."}],
+      "actions": [{"modify": "self.health.max", "multiply": 1.1}]
+    }
+  ],
+  "triggers": {
+    "turn": [{"modify": "self", "remove-tag": "tag:upgraded"}]
+  }
+}
+```
 
 ### Selectors
 
@@ -490,7 +570,7 @@ This condition (denoted with keyword ‘count’) allows you to count the number
 ### Actions
 Actions contain actionable tasks which can be executed either through triggers, abilities or upgrades.
 
-Every action may have a clause which prevents it from being executed even if triggered. Upgrades and abilities will not run if the action's conditions are not met.
+Every action may have a clause which prevents it from being executed even if triggered. 
 
 Actions allow you to perform the following actions (each action may perform only one of the following tasks):
  - Modify a unit/tile's attributes
@@ -504,18 +584,6 @@ Modifying a unit's attributes is very easy using the `modify` keywork in the act
 # provide examples
 
 ## Advanced
-
-### Object Tags
-Tags are a way to help interoperability between datapacks. 
-They can be used as a placeholder to define a generic unit that may be used.
-
-For example, each tile defines its neighbours. 
-Without knot knowing all possible datapacks there could possibly be, it would be impossible to allow
-your datapack to seamlessly connect to another pack's tiles. 
-However, tags allow you to define that a given tile may connect to a, for example, 'tag:deep_water'.
-Any tile which contains the tag 'tag:water' may be used. 
-
-All tags will be prefixed with "tag:" if not already given.
 
 ### Object Overriding
 Overriding allows your datapack to modify or be modified by another datapack (order will be chosen based on the config file).
