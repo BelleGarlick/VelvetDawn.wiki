@@ -306,7 +306,7 @@ The following triggers exists:
  - `turn-end`: Triggered when any turn ends.
  - `enter`: Triggered when a unit enters a tile.
  - `leave`: Triggered when a unit leaves a tile.
- - `game-start`: Triggered when the game starts.
+ - `game`: Triggered when the game starts.
  - `death`: Triggered when the unit dies.
  - `kill`: Triggered when the unit get's a kill.
  - `attack`: Triggered when the unit attacks another.
