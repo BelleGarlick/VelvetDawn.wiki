@@ -29,7 +29,7 @@ Congratulations! You've just made your own datapack.
    1. [Extending](#object-extending)
 
 ## Datapack File
-The datapack file allows you to add information to your datapack although currently only two keys have any effect. This file allows you to override the id for the datapack so that all the id's are not the same as the parent directory name, and also to create agnostic triggers which aren't connected to any unit or tile. This allows you to create a trigger which affects the world generally such as resetting all tiles to a specific state without being tied to a tile or unit existing.
+The datapack **optional** file allows you to add information to your datapack although currently only two keys have any effect. This file allows you to override the id for the datapack so that all the id's are not the same as the parent directory name, and also to create agnostic triggers which aren't connected to any unit or tile. This allows you to create a trigger which affects the world generally such as resetting all tiles to a specific state without being tied to a tile or unit existing.
 
  - `id`: Override the id of the folder given to create a new id for the datapack
  - `triggers`: [Triggers](#triggers)
