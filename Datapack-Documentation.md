@@ -4,17 +4,18 @@ To create your own datapack, simply open the datapacks folder, create a new fold
 Congratulations! You've just made your own datapack.
 
 #### Contents
+1. [Datapack File](#datapack-file)
 1. [Units](#units)
    1. [Commanders](#commanders)
    1. [Movement](#unit-movement)
    1. [Health](#unit-health)
    1. [Combat](#unit-combat)
-2. [Tiles](#tiles)
+1. [Tiles](#tiles)
    1. [Texturing](#tile-texturing)
    1. [Movement](#tile-movement)
    1. [Neighbours](#tile-neighbours)
-3. Resources
-4. [Mechanics](#mechanics)
+1. Resources
+1. [Mechanics](#mechanics)
    1. [Tags](#tags)
    1. [Attributes](#attributes)
    1. [Triggers](#triggers)
@@ -23,9 +24,25 @@ Congratulations! You've just made your own datapack.
    1. [Selectors](#selectors)
    1. [Conditions](#conditions)
    1. [Actions](#actions)
-5. [Advanced](#advanced)
+1. [Advanced](#advanced)
    1. [Overriding](#object-overriding)
    1. [Extending](#object-extending)
+
+## Datapack File
+The datapack file allows you to add information to your datapack although currently only two keys have any effect. This file allows you to override the id for the datapack so that all the id's are not the same as the parent directory name, and also to create agnostic triggers which aren't connected to any unit or tile. This allows you to create a trigger which affects the world generally such as resetting all tiles to a specific state without being tied to a tile or unit existing.
+
+ - `id`: Override the id of the folder given to create a new id for the datapack
+ - `triggers`: [Triggers](#triggers)
+
+> Example of a datapack file (my-datapack/datapack.json) which adds 10 health to all units
+```json
+{
+  "id": "customname",
+  "triggers": {
+    "round": [{"modify": "units.health": "add": 10}]
+  }
+}
+```
 
 ## Units
 ### Commanders
@@ -316,6 +333,7 @@ The following triggers exists:
  - `enemy-turn`: (Unit only) Triggered when the enemies turn begins.
  - `enemy-turn-end`: (Unit only) Triggered when the enemies turn ends.
  - `spawn`: (Unit only) Triggered when the unit spawns.
+ - `round`: Occurs each time a new round starts (once each team has had their go).
 
 > Example of decreasing health when the unit moves.
 ```json
